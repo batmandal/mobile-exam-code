@@ -19,23 +19,40 @@ flutter analyze
 flutter test
 ```
 
+## Туршилтын админ
+
+- **Утас:** 90000000
+- **Нууц үг:** admin123
+
+Аппаас бүртгүүлсэн хүн үргэлж «Хэрэглэгч» ролетой.
+
 ## Хавтасны бүтэц
 
 ```
 lib/
-  core/        загвар
-  data/local/  SQLite холболт, хүснэгтийн схем
-  models/      хэрэглэгч, ачаа, төлөв, төлөвийн түүх
-  screens/     дэлгэцүүд
-test/          unit тестүүд
+  core/         загвар, validator, router ба замын хамгаалалт
+  data/         өгөгдлийн давхаргын интерфейс
+  data/local/   SQLite: схем, холболт, UserDao
+  data/remote/  Firebase Auth, Firestore
+  models/       хэрэглэгч, ачаа, төлөв, төлөвийн түүх
+  providers/    төлөв удирдлага
+  screens/      дэлгэцүүд
+  widgets/      дахин ашиглах хэсгүүд
+test/           unit ба widget тестүүд
+firestore.rules ролийн хамгаалалт
 ```
+
+## Өгөгдөл ба аюулгүй байдал
+
+- Firestore нь үндсэн сан, SQLite нь утсан дээрх хуулбар.
+- Нууц үгийг апп хадгалахгүй. Firebase Authentication scrypt hash хэлбэрээр хадгална.
+- Утсыг `99112233@cargo.app` хэлбэрийн дотоод имэйл болгож нэвтэрнэ, иймээс утас давхардахгүй.
+- Хэрэглэгч өөрийгөө админ болгохыг `firestore.rules` хориглоно.
 
 ## Нэмэлт сан
 
-| Сан                | Шалтгаан                 |
-| ------------------ | ------------------------ |
-| sqflite, path      | SQLite өгөгдлийн сан     |
-| shared_preferences | Нэвтэрсэн хэвээр үлдээх  |
-| crypto             | Нууц үгийг hash болгох   |
-| sqflite_common_ffi | Тестэд SQLite ажиллуулах |
-# mobile-exam-code
+| Сан                                           | Шалтгаан                       |
+| --------------------------------------------- | ------------------------------ |
+| firebase_core, firebase_auth, cloud_firestore | Нэвтрэлт, үндсэн өгөгдлийн сан |
+| sqflite, path                                 | SQLite өгөгдлийн сан           |
+| sqflite_common_ffi                            | Тестэд SQLite ажиллуулах       |

@@ -34,11 +34,7 @@ void main() {
       factory: databaseFactoryFfi,
       path: inMemoryDatabasePath,
     );
-    await database.insert('users', {
-      ...customer.toMap(),
-      'password_hash': 'hash',
-      'password_salt': 'salt',
-    });
+    await database.insert('users', customer.toMap());
   });
 
   tearDown(() => database.close());

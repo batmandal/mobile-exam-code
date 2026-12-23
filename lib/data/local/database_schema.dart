@@ -3,9 +3,7 @@ CREATE TABLE users(
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   phone TEXT NOT NULL UNIQUE,
-  role TEXT NOT NULL CHECK (role IN ('customer', 'admin')),
-  password_hash TEXT NOT NULL,
-  password_salt TEXT NOT NULL
+  role TEXT NOT NULL CHECK (role IN ('customer', 'admin'))
 )''';
 
 const createParcelsTable = '''

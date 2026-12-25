@@ -2,7 +2,7 @@ import 'package:cargo_app/core/route_guard.dart';
 import 'package:cargo_app/models/app_user.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_auth_repository.dart';
+import 'helpers/fake_auth_repository.dart';
 
 void main() {
   String? redirect(AppUser? user, String location, {bool restoring = false}) {

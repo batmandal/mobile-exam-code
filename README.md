@@ -26,16 +26,26 @@ flutter test
 
 Аппаас бүртгүүлсэн хүн үргэлж «Хэрэглэгч» ролетой.
 
+## Дэлгэцүүд
+
+| Нэвтрэх                           | Хэрэглэгчийн нүүр                         | Дэлгэрэнгүй, түүх                           |
+| --------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| ![](docs/screenshots/1-login.png) | ![](docs/screenshots/2-customer-home.png) | ![](docs/screenshots/3-customer-detail.png) |
+
+| Админы нүүр                            | Жин, төлөв                               |
+| -------------------------------------- | ---------------------------------------- |
+| ![](docs/screenshots/4-admin-home.png) | ![](docs/screenshots/5-admin-weight.png) |
+
 ## Хавтасны бүтэц
 
 ```
 lib/
-  core/         загвар, validator, router ба замын хамгаалалт
-  data/         өгөгдлийн давхаргын интерфейс
-  data/local/   SQLite: схем, холболт, UserDao
+  core/         дүрэм: үнэ, эрх, төлөв, validator; router, загвар
+  models/       хэрэглэгч, ачаа, төлөв
+  data/         repository интерфейсүүд
+  data/local/   SQLite: схем, UserDao, ParcelDao
   data/remote/  Firebase Auth, Firestore
-  models/       хэрэглэгч, ачаа, төлөв, төлөвийн түүх
-  providers/    төлөв удирдлага
+  providers/    төлөв удирдлага (Provider)
   screens/      дэлгэцүүд
   widgets/      дахин ашиглах хэсгүүд
 test/           unit ба widget тестүүд
@@ -44,10 +54,14 @@ firestore.rules ролийн хамгаалалт
 
 ## Өгөгдөл ба аюулгүй байдал
 
-- Firestore нь үндсэн сан, SQLite нь утсан дээрх хуулбар.
+- Дэлгэц → Provider → Repository → SQLite, Firestore. Дэлгэцэд SQL, Firebase код байхгүй.
+- Firestore нь үндсэн сан, SQLite нь утсан дээрх хуулбар. Интернэтгүй үед хадгалсан ачаагаа харна, харин өөрчлөх үйлдэлд интернэт хэрэгтэй.
+- SQLite-д `users` → `parcels` → `status_history` хүснэгтүүд гадаад түлхүүрээр холбогдоно. Ачааны төлөв ба түүхийг нэг transaction-д бичнэ.
+- Firestore-д трак код нь баримтын ID тул систем даяар давхардахгүй. Төлөв ба түүх нэг баримтад хамт бичигдэнэ.
+- `firestore.rules` эрх, төлөвийн дараалал, жин, үнийг сервер талд дахин шалгана.
 - Нууц үгийг апп хадгалахгүй. Firebase Authentication scrypt hash хэлбэрээр хадгална.
 - Утсыг `99112233@cargo.app` хэлбэрийн дотоод имэйл болгож нэвтэрнэ, иймээс утас давхардахгүй.
-- Хэрэглэгч өөрийгөө админ болгохыг `firestore.rules` хориглоно.
+- Жинг граммаар, бүхэл тоогоор хадгалдаг тул үнэ бодоход бутархайн алдаа гарахгүй.
 
 ## Нэмэлт сан
 
@@ -56,3 +70,18 @@ firestore.rules ролийн хамгаалалт
 | firebase_core, firebase_auth, cloud_firestore | Нэвтрэлт, үндсэн өгөгдлийн сан |
 | sqflite, path                                 | SQLite өгөгдлийн сан           |
 | sqflite_common_ffi                            | Тестэд SQLite ажиллуулах       |
+
+## Release APK
+
+```bash
+flutter build apk --release
+```
+
+Үр дүн: `build/app/outputs/flutter-apk/app-release.apk`
+
+## Хийж амжаагүй зүйл
+
+- Төлөв өөрчлөгдөхөд мэдэгдэл (push notification) илгээхгүй.
+- Жагсаалт автоматаар шинэчлэгдэхгүй, доош татаж шинэчилнэ.
+- Нууц үг сэргээх боломжгүй.
+- APK нь debug түлхүүрээр гарын үсэглэгдсэн, Play Store-д зориулаагүй.

@@ -6,6 +6,11 @@ abstract final class AppRoutes {
   static const register = '/register';
   static const customerHome = '/customer';
   static const adminHome = '/admin';
+  static const addParcel = '/customer/add';
+
+  static String customerParcel(String code) => '/customer/parcels/$code';
+  static String editParcel(String code) => '/customer/parcels/$code/edit';
+  static String adminParcel(String code) => '/admin/parcels/$code';
 }
 
 String? redirectFor({

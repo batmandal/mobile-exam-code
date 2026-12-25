@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'data/local/app_database.dart';
+import 'data/local/parcel_dao.dart';
 import 'data/local/user_dao.dart';
 import 'data/remote/firebase_auth_repository.dart';
+import 'data/remote/firebase_parcel_repository.dart';
+import 'data/remote/parcel_remote_source.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -16,13 +19,19 @@ Future<void> main() async {
     persistenceEnabled: false,
   );
   final database = await openAppDatabase();
+  final userDao = UserDao(database);
 
   runApp(
     CargoApp(
       authRepository: FirebaseAuthRepository(
         FirebaseAuth.instance,
         FirebaseFirestore.instance,
-        UserDao(database),
+        userDao,
+      ),
+      parcelRepository: FirebaseParcelRepository(
+        ParcelRemoteSource(FirebaseFirestore.instance),
+        ParcelDao(database),
+        userDao,
       ),
     ),
   );

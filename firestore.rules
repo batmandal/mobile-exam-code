@@ -11,6 +11,28 @@ service cloud.firestore {
         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function changedFields() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function isValidDescription(description) {
+      return description is string && description.size() > 0 && description.size() <= 200;
+    }
+
+    function nextStatus(status) {
+      return {
+        'registered': 'atWarehouse',
+        'atWarehouse': 'inTransit',
+        'inTransit': 'arrivedInUb',
+        'arrivedInUb': 'delivered'
+      }[status];
+    }
+
+    function priceFor(weightGrams) {
+      let price = (weightGrams * 2700 + 500) / 1000;
+      return price > 3000 ? price : 3000;
+    }
+
     match /users/{userId} {
       allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
       allow create: if isSignedIn()
@@ -23,6 +45,60 @@ service cloud.firestore {
         && request.resource.data.phone.matches('^[6-9][0-9]{7}$')
         && request.auth.token.email == request.resource.data.phone + '@cargo.app';
       allow update, delete: if false;
+    }
+
+    match /parcels/{trackCode} {
+      function ownsParcel() {
+        return isSignedIn() && resource.data.owner_id == request.auth.uid;
+      }
+
+      function isNewParcel(parcel) {
+        return trackCode.matches('^[A-Z0-9]{8,20}$')
+          && parcel.keys().hasOnly(['track_code', 'owner_id', 'description',
+               'status', 'weight_grams', 'price', 'history'])
+          && parcel.track_code == trackCode
+          && parcel.owner_id == request.auth.uid
+          && isValidDescription(parcel.description)
+          && parcel.status == 'registered'
+          && parcel.weight_grams == null
+          && parcel.price == null
+          && parcel.history.keys().hasOnly(['registered'])
+          && parcel.history.registered is timestamp
+          && parcel.history.registered <= request.time;
+      }
+
+      function isDescriptionEdit() {
+        return ownsParcel()
+          && resource.data.status == 'registered'
+          && changedFields().hasOnly(['description'])
+          && isValidDescription(request.resource.data.description);
+      }
+
+      function isWeighing() {
+        let weight = request.resource.data.weight_grams;
+        return isAdmin()
+          && resource.data.status == 'atWarehouse'
+          && changedFields().hasOnly(['weight_grams', 'price'])
+          && weight is int && weight > 0 && weight <= 1000000
+          && request.resource.data.price == priceFor(weight);
+      }
+
+      function isStatusAdvance() {
+        let newStatus = request.resource.data.status;
+        let historyChange = request.resource.data.history.diff(resource.data.history);
+        return isAdmin()
+          && changedFields().hasOnly(['status', 'history'])
+          && newStatus == nextStatus(resource.data.status)
+          && historyChange.affectedKeys().hasOnly([newStatus])
+          && request.resource.data.history[newStatus] == request.time
+          && (newStatus != 'inTransit' || resource.data.weight_grams != null);
+      }
+
+      allow get: if isSignedIn() && (resource == null || ownsParcel() || isAdmin());
+      allow list: if ownsParcel() || isAdmin();
+      allow create: if isSignedIn() && !isAdmin() && isNewParcel(request.resource.data);
+      allow update: if isDescriptionEdit() || isWeighing() || isStatusAdvance();
+      allow delete: if ownsParcel() && resource.data.status == 'registered';
     }
   }
 }

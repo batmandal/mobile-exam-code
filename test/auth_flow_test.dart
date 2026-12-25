@@ -2,12 +2,18 @@ import 'package:cargo_app/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'fake_auth_repository.dart';
+import 'helpers/fake_auth_repository.dart';
+import 'helpers/fake_parcel_repository.dart';
 
 void main() {
   Future<void> openApp(WidgetTester tester, FakeAuthRepository repository) {
     return tester
-        .pumpWidget(CargoApp(authRepository: repository))
+        .pumpWidget(
+          CargoApp(
+            authRepository: repository,
+            parcelRepository: FakeParcelRepository(),
+          ),
+        )
         .then((_) => tester.pumpAndSettle());
   }
 

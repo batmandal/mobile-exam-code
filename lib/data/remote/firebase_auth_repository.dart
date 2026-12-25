@@ -6,7 +6,7 @@ import '../../models/app_user.dart';
 import '../../models/user_role.dart';
 import '../auth_repository.dart';
 import '../local/user_dao.dart';
-import 'auth_error_messages.dart';
+import 'firebase_errors.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(this._auth, this._firestore, this._userDao);
@@ -27,7 +27,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<AppUser> signIn({required String phone, required String password}) {
-    return _withReadableErrors(() async {
+    return withReadableErrors(() async {
       final credential = await _auth.signInWithEmailAndPassword(
         email: _emailFor(phone),
         password: password,
@@ -42,7 +42,7 @@ class FirebaseAuthRepository implements AuthRepository {
     required String phone,
     required String password,
   }) {
-    return _withReadableErrors(() async {
+    return withReadableErrors(() async {
       final credential = await _auth.createUserWithEmailAndPassword(
         email: _emailFor(phone),
         password: password,
@@ -84,14 +84,6 @@ class FirebaseAuthRepository implements AuthRepository {
     } catch (_) {
       await _auth.signOut();
       rethrow;
-    }
-  }
-
-  Future<T> _withReadableErrors<T>(Future<T> Function() action) async {
-    try {
-      return await action();
-    } on FirebaseException catch (error) {
-      throw AppException(authErrorMessage(error.code));
     }
   }
 }

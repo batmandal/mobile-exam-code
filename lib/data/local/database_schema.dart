@@ -8,22 +8,21 @@ CREATE TABLE users(
 
 const createParcelsTable = '''
 CREATE TABLE parcels(
-  id TEXT PRIMARY KEY,
+  track_code TEXT PRIMARY KEY,
   owner_id TEXT NOT NULL REFERENCES users(id),
-  track_code TEXT NOT NULL UNIQUE,
   description TEXT NOT NULL,
   status TEXT NOT NULL,
-  created_at TEXT NOT NULL,
   weight_grams INTEGER CHECK (weight_grams > 0 AND weight_grams <= 1000000),
-  price INTEGER
+  price INTEGER,
+  created_at TEXT NOT NULL
 )''';
 
 const createStatusHistoryTable = '''
 CREATE TABLE status_history(
-  parcel_id TEXT NOT NULL REFERENCES parcels(id) ON DELETE CASCADE,
+  track_code TEXT NOT NULL REFERENCES parcels(track_code) ON DELETE CASCADE,
   status TEXT NOT NULL,
   changed_at TEXT NOT NULL,
-  PRIMARY KEY (parcel_id, status)
+  PRIMARY KEY (track_code, status)
 )''';
 
 const createParcelOwnerIndex =

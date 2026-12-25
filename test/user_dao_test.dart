@@ -4,7 +4,7 @@ import 'package:cargo_app/models/app_user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'fake_auth_repository.dart';
+import 'helpers/fake_auth_repository.dart';
 
 void main() {
   test('хэрэглэгчийг хадгалж, дахин хадгалахад шинэчилнэ', () async {
